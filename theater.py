@@ -32,7 +32,19 @@ def open_seats(chart):
 # Every way to seat `size` people side by side in one row.
 # Each way is a list of (row, seat).
 def all_spots(chart, size):
-    return None
+    spots = []
+
+    for row_number, row in enumerate(chart, start=1):
+        for start in range(len(row) - size +1):
+            group = []
+            
+            for seat_index in range (start, start + size):
+                if row[seat_index] == "O":
+                    group.append((row_number, seat_index + 1))
+            
+            if len(group) == size:
+                spots.append(group)
+    return spots
 
 
 # -------- Level 3 --------
