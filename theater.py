@@ -89,28 +89,35 @@ def run_night(chart, events):
             name = event[1]
             size = event[2]
 
+
             spot = best_spot(final_chart, size)
+
 
             if spot is None:
                 waitlist.append((name, size))
-            else: 
+            else:
                 row, seat = spot
                 seated[name] = spot
                 booking_sizes[name] = size
 
+
                 row_list = list(final_chart[row -1])
+
 
                 for i in range(size):
                     row_list[seat - 1 + i] = "X"
 
+
                 final_chart[row - 1] = "".join(row_list)
-            
+          
         elif action == "cancel":
                 name = event[1]
+
 
                 if name in seated:
                     row, seat = seated[name]
                     size = booking_sizes[name]
+
 
                     row_list = list(final_chart[row -1])
                     for i in range(size):
@@ -119,29 +126,35 @@ def run_night(chart, events):
                     del seated[name]
                     del booking_sizes[name]
 
+
                     remaining_waitlist = []
+
 
                     for person in waitlist:
                         waiting_name = person[0]
                         waiting_size = person[1]
 
+
                         spot = best_spot(final_chart, waiting_size)
 
-                        if spot is None: 
+
+                        if spot is None:
                             remaining_waitlist.append(person)
+
 
                         else:
                             row, seat = spot
                             seated[waiting_name] = spot
                             booking_sizes[waiting_name] = waiting_size
 
+
                             row_list = list(final_chart[row -1])
-                        
+                      
                             for i in range(waiting_size):
                                 row_list[seat - 1 + i] = "X"
-                        
+                      
                             final_chart[row - 1] = "".join(row_list)
-                
+              
                     waitlist = remaining_waitlist
                 else:
                     for person in waitlist:
@@ -149,6 +162,10 @@ def run_night(chart, events):
                             waitlist.remove(person)
                             break
     return final_chart, seated, [person[0] for person in waitlist]
+
+
+
+
 
 
 
