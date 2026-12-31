@@ -64,7 +64,7 @@ def best_spot(chart, size):
 
             if group != "O" * size:
                 continue
-            left_space = start == "O" or row[start -1] == "O"
+            left_space = start == 0 or row[start -1] == "O"
             right_space = start + size == len(row) or row[start + size] == "O"
             if not left_space or not right_space:
                 continue
@@ -79,7 +79,77 @@ def best_spot(chart, size):
 # Run a night of bookings and cancellations.
 # Returns (final_chart, seated, waitlist).
 def run_night(chart, events):
-    return None
+    final_chart = chart.copy()
+    seated = {}
+    booking_sizes = {}
+    waitlist = []
+    for event in events:
+        action = event[0]
+        if action == "book":
+            name = event[1]
+            size = event[2]
+
+            spot = best_spot(final_chart, size)
+
+            if spot is None:
+                waitlist.append((name, size))
+            else: 
+                row, seat = spot
+                seated[name] = spot
+                booking_sizes[name] = size
+
+                row_list = list(final_chart[row -1])
+
+                for i in range(size):
+                    row_list[seat - 1 + i] = "X"
+
+                final_chart[row - 1] = "".join(row_list)
+            
+        elif action == "cancel":
+                name = event[1]
+
+                if name in seated:
+                    row, seat = seated[name]
+                    size = booking_sizes[name]
+
+                    row_list = list(final_chart[row -1])
+                    for i in range(size):
+                        row_list[seat - 1 + i] = "O"
+                    final_chart[row - 1] = "".join(row_list)
+                    del seated[name]
+                    del booking_sizes[name]
+
+                    remaining_waitlist = []
+
+                    for person in waitlist:
+                        waiting_name = person[0]
+                        waiting_size = person[1]
+
+                        spot = best_spot(final_chart, waiting_size)
+
+                        if spot is None: 
+                            remaining_waitlist.append(person)
+
+                        else:
+                            row, seat = spot
+                            seated[waiting_name] = spot
+                            booking_sizes[waiting_name] = waiting_size
+
+                            row_list = list(final_chart[row -1])
+                        
+                            for i in range(waiting_size):
+                                row_list[seat - 1 + i] = "X"
+                        
+                            final_chart[row - 1] = "".join(row_list)
+                
+                    waitlist = remaining_waitlist
+                else:
+                    for person in waitlist:
+                        if person[0] == name:
+                            waitlist.remove(person)
+                            break
+    return final_chart, seated, [person[0] for person in waitlist]
+
 
 
 # -------- Level 5 --------
@@ -91,3 +161,4 @@ def marathon_plan(shows, size):
 if __name__ == "__main__":
     # Try your functions here.
     print(open_seats(CHART))
+    print(EVENTS)
