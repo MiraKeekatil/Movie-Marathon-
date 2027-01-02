@@ -172,10 +172,71 @@ def run_night(chart, events):
 # -------- Level 5 --------
 # One spot per show for a group that stays all night, with the fewest moves.
 def marathon_plan(shows, size):
-    return None
+    options = []
 
+    for show in shows:
+        chart = show[1]
+        groups = all_spots(chart, size)
+        spots = []
+
+        for group in groups:
+            row_number = group[0][0]
+            first_seat = group[0][1]
+            row = chart[row_number - 1]
+
+            left_space = first_seat == 1 or row[first_seat - 2] == "O"
+            last_seat = first_seat + size - 1
+            right_space = last_seat == len(row) or row[last_seat] == "O"
+
+            if left_space and right_space:
+                spots.append((row_number, first_seat))
+
+        if not spots:
+            return None
+
+        options.append(spots)
+
+    plans = [[]]
+
+    for spots in options:
+        new_plans = []
+        for plan in plans:
+            for spot in spots:
+                new_plans.append(plan + [spot])
+        plans = new_plans
+
+    best_plan = None
+    best_score = None
+
+    for plan in plans:
+        moves = 0
+        for i in range(1, len(plan)):
+            if plan[i] != plan[i - 1]:
+                moves += 1
+
+        total_distance = 0
+        for i, spot in enumerate(plan):
+            row, seat = spot
+            chart = shows[i][1]
+
+            middle_row = (len(chart) + 1) / 2
+            middle_seat = (len(chart[0]) + 1) / 2
+            group_middle = seat + (size - 1) / 2
+
+            distance = abs(row - middle_row) + abs(group_middle - middle_seat)
+            total_distance += distance
+
+        score = (moves, total_distance)
+
+        if best_score is None or score < best_score:
+            best_score = score
+            best_plan = plan
+
+    return best_plan
 
 if __name__ == "__main__":
     # Try your functions here.
     print(open_seats(CHART))
     print(EVENTS)
+    print("SHOWS:", SHOWS)
+    print("MARATHON:", marathon_plan(SHOWS, 2))
